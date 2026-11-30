@@ -1,12 +1,23 @@
 """Jarvis PA - FastAPI gateway."""
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
+from app import db
 from app.voice.twilio_routes import router as voice_router
 
-app = FastAPI(title="Jarvis PA", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    await db.open_pool()
+    yield
+    await db.close_pool()
+
+
+app = FastAPI(title="Jarvis PA", version="0.2.0", lifespan=lifespan)
 app.include_router(voice_router)
 
 
 @app.get("/health")
-def health() -> dict:
-    return {"status": "ok"}
+async def health() -> dict:
+    return {"status": "ok", "db": await db.ping()}

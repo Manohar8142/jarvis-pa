@@ -4,9 +4,12 @@ from app.main import app
 
 
 def test_health():
-    r = TestClient(app).get("/health")
+    with TestClient(app) as c:
+        r = c.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok"}
+    body = r.json()
+    assert body["status"] == "ok"
+    assert body["db"] in {"ok", "not_configured"} or body["db"].startswith("error")
 
 
 def test_incoming_twiml():

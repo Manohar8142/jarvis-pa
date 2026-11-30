@@ -4,4 +4,6 @@ pydantic-settings>=2.4
 twilio>=9.0
 pipecat-ai[silero,deepgram,elevenlabs,groq]>=0.0.80
 httpx>=0.27
+psycopg[binary]>=3.2
+psycopg-pool>=3.2
 pytest>=8.0
