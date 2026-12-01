@@ -19,5 +19,12 @@ class Settings(BaseSettings):
 
     database_url: str = ""  # Neon
 
+    # WhatsApp Cloud API (Meta)
+    whatsapp_verify_token: str = ""  # any string you choose; paste the same in Meta's webhook setup
+    whatsapp_app_secret: str = ""  # Meta app secret, used to check X-Hub-Signature-256
+    whatsapp_token: str = ""  # access token (temporary or System User)
+    whatsapp_phone_number_id: str = ""
+    whatsapp_graph_version: str = "v21.0"
+
 
 settings = Settings()
