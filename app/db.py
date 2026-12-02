@@ -11,7 +11,9 @@ _pool: AsyncConnectionPool | None = None
 async def open_pool() -> None:
     global _pool
     if settings.database_url and _pool is None:
-        _pool = AsyncConnectionPool(settings.database_url, min_size=1, max_size=5, open=False)
+        # strip stray whitespace/newlines that sneak in when the URL is pasted
+        url = "".join(settings.database_url.split())
+        _pool = AsyncConnectionPool(url, min_size=1, max_size=5, open=False, timeout=5)
         await _pool.open()
 
 
@@ -33,7 +35,7 @@ async def ping() -> str:
     if not settings.database_url:
         return "not_configured"
     try:
-        async with pool().connection() as conn:
+        async with pool().connection(timeout=5) as conn:
             cur = await conn.execute("SELECT 1")
             row = await cur.fetchone()
             return "ok" if row and row[0] == 1 else "error: bad reply"
